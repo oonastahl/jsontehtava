@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON-tehtävät</title>
+</head>
+<nav>
+    <ul>
+        <li><a href="index.html">Etusivu</a></li>
+        <li><a href="pikkujoulu/index.html">Pikkujoulut</a></li>
+        <li><a href="saa.html">Helsingin sää</a></li>
+        <li><a href="tapahtumat.html">Tapahtumat Malmitalossa</a></li>
+        <li><a href="liikenne.html">Liikennekamerakuva Helsingistä</a></li>
+        <li><a href="junat.html">Junat Helsingistä Keravalle</a></li>
+    </ul>
+</nav>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    nav ul {
+        list-style-type: none;
+        padding: 50px;
+        margin: 0;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    nav a {
+        text-decoration: none;
+        color: #333;
+        padding: 10px 20px;
+        transition: background-color 0.3s ease;
+    }
+
+    nav a:hover {
+        background-color: #f0f0f0;
+    }
+</style>
+<body>
+    <main>
+        <h1>Malmitalon tapahtumat</h1>
+        <div id="tapahtumat">Haetaan Malmitalon tapahtumia...</div>
+    </main>
+
+    <script>
+        const tapahtumatElementti = document.getElementById('tapahtumat');
+        const url = 'https://api.hel.fi/linkedevents/v1/event/'
+            + '?format=json'
+            + '&location=tprek:8740'
+            + '&start=today'
+            + '&limit=20'
+            + '&sort=start_time';
+
+        function haeTeksti(arvo) {
+            if (!arvo) {
+                return '';
+            }
+            return arvo.fi || arvo.sv || arvo.en || '';
+        }
+
+        function muotoilePvm(alku, loppu) { 
+            if (!alku) {
+                return 'Aika ei saatavilla';
+            }
+
+            const alkuPvm = new Date(alku);
+            const alkuTeksti = alkuPvm.toLocaleString('fi-FI', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+
+            if (!loppu) {
+                return alkuTeksti;
+            }
+
+            const loppuPvm = new Date(loppu);
+            if (alkuPvm.toDateString() === loppuPvm.toDateString()) {
+                return alkuTeksti + '–' + loppuPvm.toLocaleTimeString('fi-FI', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            return alkuTeksti + '–' + loppuPvm.toLocaleString('fi-FI', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+        }
+
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Tapahtumien haku epäonnistui');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (!data.data || data.data.length === 0) {
+                    tapahtumatElementti.textContent = 'Malmitalosta ei löytynyt tulevia tapahtumia.';
+                    return;
+                }
+
+                const lista = document.createElement('ul');
+
+                data.data.forEach(tapahtuma => {
+                    const kohta = document.createElement('li');
+                    const otsikko = haeTeksti(tapahtuma.name) || 'Nimetön tapahtuma';
+                    const kuvaus = haeTeksti(tapahtuma.short_description);
+                    const aikavali = muotoilePvm(tapahtuma.start_time, tapahtuma.end_time);
+
+                    const otsikkoElementti = document.createElement('strong');
+                    otsikkoElementti.textContent = otsikko;
+                    kohta.appendChild(otsikkoElementti); 
+                    kohta.appendChild(document.createElement('br'));
+                    kohta.appendChild(document.createTextNode(aikavali)); 
+
+                    if (kuvaus) { 
+                        kohta.appendChild(document.createElement('br'));
+                        kohta.appendChild(document.createTextNode(kuvaus));
+                    }
+
+                    if (tapahtuma.info_url) {
+                        const linkki = haeTeksti(tapahtuma.info_url);
+                        if (linkki) {
+                            kohta.appendChild(document.createElement('br'));
+                            const a = document.createElement('a');
+                            a.href = linkki;
+                            a.textContent = 'Lisätiedot';
+                            a.target = '_blank';
+                            a.rel = 'noopener';
+                            kohta.appendChild(a);  
+                        }
+                    }
+
+                    lista.appendChild(kohta); 
+                });
+
+                tapahtumatElementti.replaceChildren(lista); 
+            })
+            .catch(error => {
+                console.error(error);
+                tapahtumatElementti.textContent = 'Malmitalon tapahtumia ei pystytty hakemaan.';
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pikkujoulu</title>
+</head>
+<body>
+    <div id="vastaus"></div>
+    <script>
+        fetch('pikkujoulu.json')
+            .then(response => response.json())
+            .then (data => {
+                let teksti = "<h1>" + data.teema + "</h1>";
+                teksti += "<p>Milloin? " + data.paivamaara.paiva + "." + data.paivamaara.kuukausi + "." + data.paivamaara.vuosi + "</p>";
+                teksti += "<p>Missä? " + data.osoite + "</p>";
+                teksti += "<p>Kellonaika: " + data.alkamisaika.tunti + ":" + data.alkamisaika.minuutti + "</p>";
+                teksti += "<p>Missä? " + data.osoitteet.length + "</p>";
+                document.getElementById("vastaus").innerHTML = teksti;
+            })
+            .catch (error => {
+                console.error('Virhe haettaessa JSON-tietoja:', error);
+            });
+    </script>
+
+</body>
+</html>

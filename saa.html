@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON-tehtävät</title>
+</head>
+<nav>
+    <ul>
+        <li><a href="index.html">Etusivu</a></li>
+        <li><a href="pikkujoulu/index.html">Pikkujoulut</a></li>
+        <li><a href="saa.html">Helsingin sää</a></li>
+        <li><a href="tapahtumat.html">Tapahtumat Malmitalossa</a></li>
+        <li><a href="liikenne.html">Liikennekamerakuva Helsingistä</a></li>
+        <li><a href="junat.html">Junat Helsingistä Keravalle</a></li>
+    </ul>
+</nav>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    nav ul {
+        list-style-type: none;
+        padding: 50px;
+        margin: 0;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    nav a {
+        text-decoration: none;
+        color: #333;
+        padding: 10px 20px;
+        transition: background-color 0.3s ease;
+    }
+
+    nav a:hover {
+        background-color: #f0f0f0;
+    }
+</style>
+<body>
+    <main>
+        <h1>Helsingin sää</h1>
+        <div id="saa">Haetaan säätietoja...</div>
+    </main>
+
+    <script>
+        const saaElementti = document.getElementById('saa');
+        const url = 'https://api.open-meteo.com/v1/forecast'
+            + '?latitude=60.1699&longitude=24.9384'
+            + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,'
+            + 'weather_code,wind_speed_10m,wind_direction_10m'
+            + '&timezone=Europe/Helsinki';
+
+        function kuvaileSaakoodi(koodi) {
+            const kuvaukset = {
+                0: 'Selkeää',
+                1: 'Enimmäkseen selkeää',
+                2: 'Puolipilvistä',
+                3: 'Pilvistä',
+                45: 'Sumua',
+                48: 'Kuurasumua',
+                51: 'Kevyttä tihkusadetta',
+                53: 'Tihkusadetta',
+                55: 'Raskasta tihkusadetta',
+                61: 'Kevyttä sadetta',
+                63: 'Sadetta',
+                65: 'Raskasta sadetta',
+                71: 'Kevyttä lumisadetta',
+                73: 'Lumisadetta',
+                75: 'Raskasta lumisadetta',
+                80: 'Kevyttä sadekuuroa',
+                81: 'Sadekuuroa',
+                82: 'Raskasta sadekuuroa',
+                85: 'Kevyttä lumikuuroa',
+                86: 'Raskasta lumikuuroa',
+                95: 'Ukkosta',
+                96: 'Ukkosta ja rakeita',
+                99: 'Ukkosta ja raskaita rakeita'
+            };
+
+            return kuvaukset[koodi] || 'Säätä ei tunnistettu';
+        }
+
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Säätietojen haku epäonnistui');
+                }
+                return response.json();
+            })
+            .then(data => {
+                const saaa = data.current;
+                saaElementti.innerHTML =
+                    '<p>Lämpötila: ' + saaa.temperature_2m + ' °C</p>' +
+                    '<p>Säätila: ' + kuvaileSaakoodi(saaa.weather_code) + '</p>' +
+                    '<p>Tuulen nopeus: ' + saaa.wind_speed_10m + ' km/h</p>' +
+                    '<p>Tuulen suunta: ' + saaa.wind_direction_10m + '°</p>' +
+                    '<p>Havaintoaika: ' + new Date(saaa.time).toLocaleString() + '</p>';
+            })
+            .catch(error => {
+                console.error(error);
+                saaElementti.textContent = 'Helsingin säätietoja ei pystytty hakemaan.';
+            });
+    </script>
+</body>
+</html>

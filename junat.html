@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON-tehtävät</title>
+</head>
+<nav>
+    <ul>
+        <li><a href="index.html">Etusivu</a></li>
+        <li><a href="pikkujoulu/index.html">Pikkujoulut</a></li>
+        <li><a href="saa.html">Helsingin sää</a></li>
+        <li><a href="tapahtumat.html">Tapahtumat Malmitalossa</a></li>
+        <li><a href="liikenne.html">Liikennekamerakuva Helsingistä</a></li>
+        <li><a href="junat.html">Junat Helsingistä Keravalle</a></li>
+    </ul>
+</nav>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    nav ul {
+        list-style-type: none;
+        padding: 50px;
+        margin: 0;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    nav a {
+        text-decoration: none;
+        color: #333;
+        padding: 10px 20px;
+        transition: background-color 0.3s ease;
+    }
+
+    nav a:hover {
+        background-color: #f0f0f0;
+    }
+</style>
+<body>
+    <h2>Helsingistä Keravalle kulkevat junat</h2>
+        <div id="tulokset"></div>
+    <script>
+    fetch("https://rata.digitraffic.fi/api/v1/live-trains/station/HKI?departing_trains=100&include_nonstopping=false")
+    .then(vastaus => vastaus.json())
+    .then(data => {
+        var tulokset = document.getElementById("tulokset");
+        console.log("Junia löytyi:", data.length);
+        console.log("Ensimmäinen juna:", data[0]);
+        for (var i = 0; i < data.length; i++) {
+        for (var j = 0; j < data[i].timeTableRows.length; j++) {
+            var alku = data[i].timeTableRows[0];
+            var vikaIndeksi = data[i].timeTableRows.length - 1;
+            var loppu = data[i].timeTableRows[vikaIndeksi];
+
+            console.log("Lähtöasema:", alku.stationShortCode);
+            console.log("Määränpää:", loppu.stationShortCode);
+            var rivi = data[i].timeTableRows[j];
+
+            if (alku.stationShortCode == "HKI" &&
+                rivi.stationShortCode == "KE" &&
+                rivi.type == "DEPARTURE") {
+            console.log("Juna:", data[i].trainNumber);
+            var pvm = rivi.scheduledTime;
+            var aika = pvm.substr(0, 10) + " kello: " + pvm.substr(11, 5);
+            console.log("Keravan lähtöaika:", aika);
+            var lahtoPvm = alku.scheduledTime;
+            var lahtoAika = lahtoPvm.substr(0, 10) + " kello: " + lahtoPvm.substr(11, 5);
+            var tyyppi = "";
+            if (data[i].trainCategory == "Long-distance") {
+            tyyppi = " (pitkänmatkanjuna)";
+            }
+                var kappale = document.createElement("p");
+                kappale.innerHTML = "Juna nro " + data[i].trainNumber + "<br>" +
+                "Junan tyyppi: " + data[i].trainType + "<br>" +
+                "Lähtee Helsingistä " + lahtoAika + ". " +
+                "Saapuu Keravalle " + aika;
+                tulokset.appendChild(kappale);
+        }
+        }
+    }
+    });
+    </script>
+</body>
+</html>
