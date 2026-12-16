@@ -15,7 +15,12 @@
                 teksti += "<p>Milloin? " + data.paivamaara.paiva + "." + data.paivamaara.kuukausi + "." + data.paivamaara.vuosi + "</p>";
                 teksti += "<p>Missä? " + data.osoite + "</p>";
                 teksti += "<p>Kellonaika: " + data.alkamisaika.tunti + ":" + data.alkamisaika.minuutti + "</p>";
-                teksti += "<p>Missä? " + data.osoitteet.length + "</p>";
+                teksti += "<p>Osallistujia: " + data.osallistujat.length + "</p>";
+                teksti += "<ul>";
+                for (let i = 0; i < data.osallistujat.length; i++) {
+                    teksti += "<li>" + data.osallistujat[i].etunimi + " " + data.osallistujat[i].sukunimi + "</li>";
+                }
+                teksti += "</ul>";
                 document.getElementById("vastaus").innerHTML = teksti;
             })
             .catch (error => {
