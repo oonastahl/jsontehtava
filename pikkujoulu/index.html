@@ -8,7 +8,7 @@
 <body>
     <div id="vastaus"></div>
     <script>
-        fetch('pikkujoulu.json')
+        fetch('./pikkujoulu.json')
             .then(response => response.json())
             .then (data => {
                 let teksti = "<h1>" + data.teema + "</h1>";
@@ -16,11 +16,14 @@
                 teksti += "<p>Missä? " + data.osoite + "</p>";
                 teksti += "<p>Kellonaika: " + data.alkamisaika.tunti + ":" + data.alkamisaika.minuutti + "</p>";
                 teksti += "<p>Osallistujia: " + data.osallistujat.length + "</p>";
+<<<<<<< HEAD
                 teksti += "<ul>";
                 for (let i = 0; i < data.osallistujat.length; i++) {
                     teksti += "<li>" + data.osallistujat[i].etunimi + " " + data.osallistujat[i].sukunimi + "</li>";
                 }
                 teksti += "</ul>";
+=======
+>>>>>>> ac4c73b8a72b3f086e80313664d7a57740ac542f
                 document.getElementById("vastaus").innerHTML = teksti;
             })
             .catch (error => {
